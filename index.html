@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="《热血格斗传说》角色密码编码器与解码器，支持官方 8 种密码和全部 56 种游戏兼容密码。"
+    />
+    <meta name="theme-color" content="#18203a" />
+    <title>热血格斗传说 · 密码工房</title>
+    <link rel="stylesheet" href="src/styles.css" />
+    <script defer src="src/mappings.js"></script>
+    <script defer src="src/password-codec.js"></script>
+    <script defer src="src/ui.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <header class="hero">
+      <div class="hero__glow hero__glow--one" aria-hidden="true"></div>
+      <div class="hero__glow hero__glow--two" aria-hidden="true"></div>
+      <div class="shell hero__inner">
+        <div class="brand-mark" aria-hidden="true"><span>熱</span></div>
+        <div class="hero__copy">
+          <p class="eyebrow eyebrow--light">NEKKETSU FIGHTING LEGEND</p>
+          <h1>角色密码工房</h1>
+          <p>输入角色资料生成密码，或把十二位日文密码还原为角色。</p>
+        </div>
+        <div class="privacy-chip" title="所有计算都在当前浏览器中完成">
+          <span class="privacy-chip__dot" aria-hidden="true"></span>
+          本地计算 · 无需联网
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="shell app-shell">
+      <nav class="tool-tabs" aria-label="选择工具" role="tablist">
+        <button
+          class="tool-tab is-active"
+          id="encoder-tab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="encoder-view"
+          data-tab="encoder"
+        >
+          <span class="tool-tab__number">01</span>
+          <span><strong>生成密码</strong><small>角色资料 → 12 位密码</small></span>
+        </button>
+        <button
+          class="tool-tab"
+          id="decoder-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="decoder-view"
+          data-tab="decoder"
+        >
+          <span class="tool-tab__number">02</span>
+          <span><strong>解析密码</strong><small>12 位密码 → 角色资料</small></span>
+        </button>
+      </nav>
+
+      <section
+        class="tool-view is-active"
+        id="encoder-view"
+        role="tabpanel"
+        aria-labelledby="encoder-tab"
+        data-view="encoder"
+      >
+        <div class="workspace-grid">
+          <form class="panel form-panel" id="encoder-form" novalidate>
+            <div class="panel__heading">
+              <div>
+                <p class="eyebrow">CHARACTER DATA</p>
+                <h2>创建你的格斗家</h2>
+              </div>
+              <span class="step-chip">5 个名字槽位</span>
+            </div>
+
+            <fieldset class="field-group name-fieldset">
+              <legend>角色名字</legend>
+              <p class="field-help">逐格输入或直接粘贴；留空即代表游戏中的空格。</p>
+              <div class="name-slots" id="name-slots">
+                <label class="name-slot-shell">
+                  <span class="sr-only">名字第 1 格</span>
+                  <input class="name-slot" value="お" inputmode="text" autocomplete="off" data-index="0" />
+                  <small>第 1 格</small>
+                </label>
+                <label class="name-slot-shell">
+                  <span class="sr-only">名字第 2 格</span>
+                  <input class="name-slot" value="う" inputmode="text" autocomplete="off" data-index="1" />
+                  <small>第 2 格</small>
+                </label>
+                <label class="name-slot-shell">
+                  <span class="sr-only">名字第 3 格</span>
+                  <input class="name-slot" value="さ" inputmode="text" autocomplete="off" data-index="2" />
+                  <small>第 3 格</small>
+                </label>
+                <label class="name-slot-shell">
+                  <span class="sr-only">名字第 4 格</span>
+                  <input class="name-slot" value="ま" inputmode="text" autocomplete="off" data-index="3" />
+                  <small>第 4 格</small>
+                </label>
+                <label class="name-slot-shell">
+                  <span class="sr-only">名字第 5 格</span>
+                  <input class="name-slot" value="" inputmode="text" autocomplete="off" data-index="4" />
+                  <small>空格</small>
+                </label>
+              </div>
+              <p class="inline-message" id="name-message" aria-live="polite"></p>
+
+              <details class="character-picker" id="character-picker">
+                <summary>打开游戏字符板 <span>不知道怎么输入日文？点这里</span></summary>
+                <div class="character-picker__body">
+                  <p>先选中上方名字槽位，再点一个字符。</p>
+                  <div class="character-grid" id="character-grid" aria-label="名字字符表"></div>
+                </div>
+              </details>
+            </fieldset>
+
+            <div class="field-grid field-grid--two">
+              <label class="control">
+                <span>血型</span>
+                <select id="blood" name="blood"></select>
+              </label>
+              <label class="control">
+                <span>职业</span>
+                <select id="job" name="job"></select>
+              </label>
+            </div>
+
+            <div class="field-grid field-grid--three">
+              <label class="control">
+                <span>等级</span>
+                <select id="level" name="level"></select>
+              </label>
+              <label class="control">
+                <span>月份 <small>0～15</small></span>
+                <select id="month" name="month"></select>
+              </label>
+              <label class="control">
+                <span>日期 <small>0～31</small></span>
+                <select id="day" name="day"></select>
+              </label>
+            </div>
+
+            <fieldset class="field-group output-mode">
+              <legend>输出模式</legend>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="official" checked />
+                <span class="mode-option__icon">8</span>
+                <span>
+                  <strong>官方标准</strong>
+                  <small>生成官方使用的八种密码，最适合日常使用</small>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="mode" value="all" />
+                <span class="mode-option__icon mode-option__icon--advanced">56</span>
+                <span>
+                  <strong>全部兼容变体</strong>
+                  <small>生成游戏实际接受的 14×4 种组合</small>
+                </span>
+              </label>
+            </fieldset>
+
+            <button class="primary-button" type="submit">
+              <span>生成角色密码</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <section class="panel result-panel" aria-labelledby="encode-result-title">
+            <div class="result-heading">
+              <div>
+                <p class="eyebrow">PASSWORDS</p>
+                <h2 id="encode-result-title">生成结果</h2>
+              </div>
+              <button class="quiet-button" id="copy-all-button" type="button" hidden>复制全部</button>
+            </div>
+            <div id="encode-summary" class="character-summary" hidden></div>
+            <div id="encode-results" class="result-content" aria-live="polite">
+              <div class="empty-state">
+                <span class="empty-state__symbol" aria-hidden="true">鍵</span>
+                <h3>密码会出现在这里</h3>
+                <p>填写左侧角色资料，然后点击“生成角色密码”。</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section
+        class="tool-view"
+        id="decoder-view"
+        role="tabpanel"
+        aria-labelledby="decoder-tab"
+        data-view="decoder"
+        hidden
+      >
+        <div class="workspace-grid">
+          <form class="panel form-panel decoder-form" id="decoder-form" novalidate>
+            <div class="panel__heading">
+              <div>
+                <p class="eyebrow">PASSWORD INPUT</p>
+                <h2>输入十二位密码</h2>
+              </div>
+              <span class="step-chip">严格校验</span>
+            </div>
+
+            <label class="control password-control">
+              <span>角色密码</span>
+              <input
+                id="password-input"
+                class="password-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="例如：むふゃぞっゅきばにゅきぉ"
+                aria-describedby="password-help password-count"
+              />
+            </label>
+            <div class="input-meta">
+              <p id="password-help">不会自动修改空格、假名或密码中间的字符。</p>
+              <span id="password-count">0 / 12</span>
+            </div>
+
+            <div class="secondary-actions">
+              <button class="soft-button" id="paste-password" type="button">从剪贴板粘贴</button>
+              <button class="soft-button" id="use-example" type="button">填入示例密码</button>
+            </div>
+
+            <div class="decoder-note">
+              <span aria-hidden="true">i</span>
+              <p>支持官方密码，也支持偏移量 0～13、保留位 0～3 的游戏兼容形式。</p>
+            </div>
+
+            <button class="primary-button" type="submit">
+              <span>解析角色密码</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <section class="panel result-panel" aria-labelledby="decode-result-title">
+            <div class="result-heading">
+              <div>
+                <p class="eyebrow">CHARACTER</p>
+                <h2 id="decode-result-title">解析结果</h2>
+              </div>
+            </div>
+            <div id="decode-results" class="result-content" aria-live="polite">
+              <div class="empty-state">
+                <span class="empty-state__symbol" aria-hidden="true">人</span>
+                <h3>角色资料会出现在这里</h3>
+                <p>输入一条完整的十二位密码开始解析。</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="shell footer__inner">
+        <p>基于黑箱测试与逆向整理的密码规则 · 所有计算均在浏览器本地完成</p>
+        <a href="热血格斗传说角色密码编解码技术规范.md">查看技术规范</a>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <noscript>
+      <div class="noscript-message">此工具需要启用 JavaScript 才能完成密码计算。</div>
+    </noscript>
+  </body>
+</html>
